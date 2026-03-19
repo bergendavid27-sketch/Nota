@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Nota</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#F0EDE8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nota">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+:root{
+  --bg:#F0EDE8;--sur:#FFFFFF;--sur2:#E8E5DF;--sur3:#DEDAD5;
+  --brd:rgba(0,0,0,0.07);--brd2:rgba(0,0,0,0.13);
+  --tx:#1C1917;--tx2:#6B6760;--tx3:#A8A49E;
+  --acc:#C4731A;--accb:rgba(196,115,26,0.10);--accl:rgba(196,115,26,0.20);
+  --red:#C13B3B;--redb:rgba(193,59,59,0.10);
+  --rad:10px;--rads:7px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx);height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+::-webkit-scrollbar{width:4px;} ::-webkit-scrollbar-thumb{background:var(--brd2);border-radius:4px;} ::selection{background:var(--acc);color:#fff;}
+
+/* TOPBAR */
+.topbar{background:var(--sur);border-bottom:1px solid var(--brd);height:52px;display:flex;align-items:center;padding:0 14px;gap:10px;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.topbar-brand{display:flex;align-items:center;gap:8px;}
+.topbar-brand img{width:26px;height:26px;border-radius:6px;}
+.topbar-brand span{font-size:17px;font-weight:700;letter-spacing:-.3px;}
+.search-wrap{flex:1;max-width:400px;position:relative;}
+.search-wrap input{width:100%;height:34px;background:var(--sur2);border:1px solid var(--brd2);border-radius:var(--rads);color:var(--tx);font-size:13px;padding:0 10px 0 32px;font-family:inherit;}
+.search-wrap input::placeholder{color:var(--tx3);}
+.search-wrap input:focus{outline:none;background:#fff;border-color:var(--acc);}
+.search-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--tx3);pointer-events:none;}
+.topbar-right{margin-left:auto;}
+.btn-new{background:var(--acc);color:#fff;border:none;border-radius:var(--rads);padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;letter-spacing:.3px;}
+.btn-new:hover{opacity:.87;}
+
+/* LAYOUT */
+.body{flex:1;display:flex;overflow:hidden;}
+
+/* LIST PANEL */
+.list-panel{width:280px;border-right:1px solid var(--brd);display:flex;flex-direction:column;flex-shrink:0;background:var(--sur2);}
+.list-header{padding:10px 14px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.list-count{font-size:11px;color:var(--tx3);font-weight:600;letter-spacing:.5px;text-transform:uppercase;}
+.list-sort{background:none;border:none;cursor:pointer;font-size:11px;color:var(--tx3);font-family:inherit;padding:3px 6px;border-radius:4px;}
+.list-sort:hover{background:var(--sur3);color:var(--tx2);}
+.list-scroll{flex:1;overflow-y:auto;}
+.nota-item{padding:12px 14px;border-bottom:1px solid var(--brd);cursor:pointer;position:relative;transition:background .1s;}
+.nota-item:hover{background:var(--sur3);}
+.nota-item.active{background:var(--accb);border-left:3px solid var(--acc);}
+.nota-item.active .nota-title{color:var(--acc);}
+.nota-title{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px;}
+.nota-preview{font-size:11px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;}
+.nota-date{font-size:10px;color:var(--tx3);margin-top:4px;}
+.nota-pin{position:absolute;top:10px;right:10px;font-size:13px;}
+.empty-list{padding:40px 16px;text-align:center;font-size:13px;color:var(--tx3);line-height:1.8;}
+
+/* EDITOR PANEL */
+.editor-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.editor-toolbar{padding:10px 16px;border-bottom:1px solid var(--brd);display:flex;align-items:center;gap:8px;flex-shrink:0;background:var(--sur);}
+.toolbar-btn{background:none;border:1px solid var(--brd2);border-radius:var(--rads);padding:5px 10px;font-size:12px;cursor:pointer;font-family:inherit;color:var(--tx2);}
+.toolbar-btn:hover{background:var(--sur2);}
+.toolbar-btn.danger{border-color:rgba(185,28,28,0.3);color:var(--red);}
+.toolbar-btn.danger:hover{background:var(--redb);}
+.toolbar-btn.pin-on{background:var(--accb);border-color:var(--acc);color:var(--acc);}
+.editor-area{flex:1;overflow-y:auto;padding:20px 24px;}
+.nota-editor-title{width:100%;border:none;background:none;font-size:19px;font-weight:700;color:var(--tx);font-family:inherit;outline:none;margin-bottom:10px;line-height:1.3;}
+.nota-editor-title::placeholder{color:var(--tx3);}
+.nota-editor-body{width:100%;border:none;background:none;font-size:14px;color:var(--tx);font-family:inherit;outline:none;resize:none;line-height:1.8;min-height:400px;}
+.nota-editor-body::placeholder{color:var(--tx3);}
+.editor-empty{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--tx3);}
+.editor-empty-icon{font-size:48px;opacity:.2;}
+
+/* MOBILE */
+@media(max-width:600px){
+  .list-panel{width:100%;border-right:none;display:none;}
+  .list-panel.mob-show{display:flex;}
+  .editor-panel{display:none;}
+  .editor-panel.mob-show{display:flex;}
+  .topbar-brand span{font-size:16px;}
+  .btn-back{display:flex !important;}
+}
+.btn-back{display:none;background:none;border:none;cursor:pointer;font-size:22px;color:var(--tx2);padding:4px;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="btn-back" id="btn-back" onclick="backToList()">‹</button>
+  <div class="topbar-brand">
+    <img src="icon-192.png" alt="Nota">
+    <span>Nota</span>
+  </div>
+  <div class="search-wrap">
+    <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input id="zoek" type="text" placeholder="Zoeken…" oninput="renderList()">
+  </div>
+  <div class="topbar-right">
+    <button class="btn-new" onclick="newNota()">+ Nieuwe nota</button>
+  </div>
+</header>
+
+<div class="body">
+  <!-- LIST -->
+  <div class="list-panel mob-show" id="list-panel">
+    <div class="list-header">
+      <span class="list-count" id="list-count">0 nota's</span>
+      <button class="list-sort" onclick="toggleSort()" id="sort-btn">Nieuwste eerst</button>
+    </div>
+    <div class="list-scroll" id="nota-list"></div>
+  </div>
+
+  <!-- EDITOR -->
+  <div class="editor-panel" id="editor-panel">
+    <div class="editor-toolbar" id="editor-toolbar" style="display:none">
+      <button class="toolbar-btn" id="pin-btn" onclick="togglePin()">📌 Pinnen</button>
+      <button class="toolbar-btn" onclick="exportNota()">📋 Kopieer</button>
+      <div style="flex:1"></div>
+      <span id="editor-date" style="font-size:11px;color:var(--tx3)"></span>
+      <button class="toolbar-btn danger" onclick="deleteNota()">Verwijder</button>
+    </div>
+    <div class="editor-area" id="editor-area">
+      <div class="editor-empty" id="editor-empty">
+        <div class="editor-empty-icon">📝</div>
+        <div>Kies een nota of maak een nieuwe aan</div>
+      </div>
+      <div id="editor-fields" style="display:none">
+        <input class="nota-editor-title" id="editor-title" type="text" placeholder="Titel…" oninput="saveActive()">
+        <textarea class="nota-editor-body" id="editor-body" placeholder="Begin met typen…" oninput="autoResize(this);saveActive()"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEY = 'nota_v1';
+let notas = [];
+let activeId = null;
+let sortNewest = true;
+let saveTimer = null;
+
+/* ── INIT ── */
+function init() {
+  try { notas = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e) { notas = []; }
+  renderList();
+}
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+function now() { return Date.now(); }
+function fmtDate(ts) {
+  const d = new Date(ts);
+  const today = new Date();
+  const isToday = d.toDateString() === today.toDateString();
+  const yesterday = new Date(today); yesterday.setDate(today.getDate()-1);
+  const isYesterday = d.toDateString() === yesterday.toDateString();
+  if (isToday) return d.toLocaleTimeString('nl-NL', {hour:'2-digit', minute:'2-digit'});
+  if (isYesterday) return 'Gisteren';
+  return d.toLocaleDateString('nl-NL', {day:'numeric', month:'short'});
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(notas)); } catch(e) {}
+}
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ── LIST ── */
+function renderList() {
+  const q = document.getElementById('zoek').value.toLowerCase().trim();
+  let items = [...notas];
+
+  // Filter
+  if (q) {
+    items = items.filter(n =>
+      (n.title||'').toLowerCase().includes(q) ||
+      (n.body||'').toLowerCase().includes(q)
+    );
+  }
+
+  // Sort: pinned first, then by date
+  items.sort((a, b) => {
+    if (a.pinned && !b.pinned) return -1;
+    if (!a.pinned && b.pinned) return 1;
+    return sortNewest ? b.updatedAt - a.updatedAt : a.updatedAt - b.updatedAt;
+  });
+
+  const count = document.getElementById('list-count');
+  count.textContent = items.length === 1 ? '1 nota' : `${items.length} nota's`;
+
+  const list = document.getElementById('nota-list');
+  if (!items.length) {
+    list.innerHTML = `<div class="empty-list">${q ? `Geen resultaten voor<br><strong>${esc(q)}</strong>` : 'Nog geen nota\'s.\nKlik + om te beginnen.'}</div>`;
+    return;
+  }
+
+  list.innerHTML = items.map(n => {
+    const title = n.title || 'Naamloos';
+    const preview = (n.body || '').replace(/\n/g, ' ').trim() || '—';
+    const active = n.id === activeId ? ' active' : '';
+    return `<div class="nota-item${active}" onclick="openNota('${n.id}')">
+      ${n.pinned ? '<span class="nota-pin">📌</span>' : ''}
+      <div class="nota-title">${esc(title)}</div>
+      <div class="nota-preview">${esc(preview)}</div>
+      <div class="nota-date">${fmtDate(n.updatedAt)}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleSort() {
+  sortNewest = !sortNewest;
+  document.getElementById('sort-btn').textContent = sortNewest ? 'Nieuwste eerst' : 'Oudste eerst';
+  renderList();
+}
+
+/* ── NEW / OPEN / DELETE ── */
+function newNota() {
+  const nota = { id: uid(), title: '', body: '', createdAt: now(), updatedAt: now(), pinned: false };
+  notas.unshift(nota);
+  save();
+  openNota(nota.id);
+  // On mobile: show editor
+  showEditor();
+}
+
+function openNota(id) {
+  activeId = id;
+  const n = notas.find(n => n.id === id);
+  if (!n) return;
+
+  document.getElementById('editor-empty').style.display = 'none';
+  document.getElementById('editor-fields').style.display = '';
+  document.getElementById('editor-toolbar').style.display = '';
+  document.getElementById('editor-title').value = n.title || '';
+  document.getElementById('editor-body').value = n.body || '';
+  document.getElementById('editor-date').textContent = 'Gewijzigd ' + fmtDate(n.updatedAt);
+  updatePinBtn(n.pinned);
+  autoResize(document.getElementById('editor-body'));
+  renderList();
+
+  showEditor();
+  document.getElementById('editor-title').focus();
+}
+
+function saveActive() {
+  if (!activeId) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const n = notas.find(n => n.id === activeId);
+    if (!n) return;
+    n.title = document.getElementById('editor-title').value;
+    n.body  = document.getElementById('editor-body').value;
+    n.updatedAt = now();
+    save();
+    renderList();
+    document.getElementById('editor-date').textContent = 'Gewijzigd ' + fmtDate(n.updatedAt);
+  }, 400);
+}
+
+function deleteNota() {
+  if (!activeId) return;
+  const n = notas.find(n => n.id === activeId);
+  if (!confirm(`Verwijder "${n?.title || 'deze nota'}"?`)) return;
+  notas = notas.filter(n => n.id !== activeId);
+  activeId = null;
+  save();
+  // Show empty editor
+  document.getElementById('editor-empty').style.display = '';
+  document.getElementById('editor-fields').style.display = 'none';
+  document.getElementById('editor-toolbar').style.display = 'none';
+  renderList();
+  backToList();
+}
+
+function togglePin() {
+  if (!activeId) return;
+  const n = notas.find(n => n.id === activeId);
+  if (!n) return;
+  n.pinned = !n.pinned;
+  n.updatedAt = now();
+  save();
+  updatePinBtn(n.pinned);
+  renderList();
+}
+
+function updatePinBtn(pinned) {
+  const btn = document.getElementById('pin-btn');
+  btn.textContent = pinned ? '📌 Gepind' : '📌 Pinnen';
+  btn.classList.toggle('pin-on', pinned);
+}
+
+function exportNota() {
+  if (!activeId) return;
+  const n = notas.find(n => n.id === activeId);
+  if (!n) return;
+  const text = (n.title ? n.title + '\n\n' : '') + (n.body || '');
+  navigator.clipboard?.writeText(text).then(() => {
+    const btn = document.querySelector('.toolbar-btn[onclick="exportNota()"]');
+    const orig = btn.textContent;
+    btn.textContent = '✓ Gekopieerd';
+    setTimeout(() => btn.textContent = orig, 1500);
+  }).catch(() => alert('Kon niet kopiëren.'));
+}
+
+/* ── MOBILE ── */
+function showEditor() {
+  if (window.innerWidth <= 600) {
+    document.getElementById('list-panel').classList.remove('mob-show');
+    document.getElementById('editor-panel').classList.add('mob-show');
+    document.getElementById('btn-back').style.display = 'flex';
+  } else {
+    document.getElementById('editor-panel').classList.add('mob-show');
+  }
+}
+
+function backToList() {
+  if (window.innerWidth <= 600) {
+    document.getElementById('list-panel').classList.add('mob-show');
+    document.getElementById('editor-panel').classList.remove('mob-show');
+    document.getElementById('btn-back').style.display = 'none';
+  }
+}
+
+/* ── UTILS ── */
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = el.scrollHeight + 'px';
+}
+
+// Keyboard shortcut
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'n') { e.preventDefault(); newNota(); }
+});
+
+init();
+</script>
+
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
